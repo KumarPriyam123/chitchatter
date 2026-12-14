@@ -1,7 +1,7 @@
 import { PostMessageEventName } from '../src/models/sdk'
 import { itemAt } from '../src/test-utils/itemAt'
 
-import './sdk'
+import { defaultRoot } from './sdk'
 
 const rootUrl = 'https://chitchatter.example/'
 const rootUrlOrigin = new URL(rootUrl).origin
@@ -56,6 +56,34 @@ describe('chat-room', () => {
   afterEach(() => {
     document.body.replaceChildren()
     vi.restoreAllMocks()
+  })
+
+  test('loads the page URL as the public room when no attributes are set', () => {
+    const chatRoom = document.createElement('chat-room')
+    document.body.appendChild(chatRoom)
+
+    const src = chatRoom.shadowRoot
+      ?.querySelector('iframe')
+      ?.getAttribute('src')
+    if (!src) throw new Error('Expected an embedded room URL')
+
+    const url = new URL(src)
+    expect(url.origin).toBe(new URL(defaultRoot).origin)
+    expect(url.pathname).toBe(
+      `/public/${encodeURIComponent(window.location.href)}`
+    )
+    expect(url.searchParams.has('embed')).toBe(true)
+    expect(url.searchParams.has('getSdkConfig')).toBe(true)
+  })
+
+  test('keeps an explicit room and root when connecting', () => {
+    const chatRoom = document.createElement('chat-room')
+    chatRoom.setAttribute('root-url', rootUrl)
+    chatRoom.setAttribute('room', 'team meeting')
+    document.body.appendChild(chatRoom)
+
+    const iframe = chatRoom.shadowRoot?.querySelector('iframe')
+    expect(iframe?.src).toContain(`${rootUrl}public/team%20meeting?`)
   })
 
   test('answers a config request only from its own iframe', () => {

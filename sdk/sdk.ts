@@ -147,6 +147,8 @@ class ChatEmbed extends HTMLElement {
     const shadow = this.attachShadow({ mode: 'open' })
     const { iframe } = this
 
+    // A bare <chat-room> never receives an attributeChangedCallback.
+    this.updateIframeAttributes()
     iframe.style.border = 'none'
     iframe.setAttribute('allow', iframeFeatureAllowList.join(';'))
     shadow.appendChild(iframe)
